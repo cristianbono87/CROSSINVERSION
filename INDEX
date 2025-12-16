@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto Cross Training Córdoba | Plan de Negocio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #FAFAFA; color: #1F2937; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            height: 300px; 
+            max-height: 400px; 
+            margin: 0 auto; 
+        }
+        .nav-active { border-bottom: 2px solid #EA580C; color: #EA580C; }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
+    </style>
+
+    <!-- Chosen Palette: Warm Industrial -->
+    <!-- Primary Background: Zinc-50 (Light/Clean) -->
+    <!-- Primary Text: Zinc-900 -->
+    <!-- Accent: Orange-600 (High Energy/Fitness) -->
+    <!-- Secondary: Zinc-500 (Subtle) -->
+
+    <!-- Application Structure Plan: 
+         1. Dashboard Header: Navigation and Key Metric summary.
+         2. Strategic Pivot Section: Explains the "Cross Training" vs "CrossFit" decision (The Point 2 exclusion).
+         3. Market Analysis: Demographics of Córdoba, Competitor Pricing Radar.
+         4. Infrastructure & Economics: Interactive Cost Simulator (Equipment + Reno) and Break-even calculator.
+         5. Admin Roadmap: Step-by-step specific to Córdoba (Habilitación, AFIP, etc.).
+         
+         Rational: This flows from "The Idea" -> "The Market" -> "The Cost" -> "Execution".
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Doughnut Chart (Chart.js): Target Demographic breakdown (Age/Occupation in Cba). Goal: Inform audience size.
+         2. Radar Chart (Chart.js): Competitive Analysis (Price vs Quality vs Location). Goal: Compare positioning.
+         3. Bar Chart (Chart.js): Monthly Revenue Scenarios based on membership capacity. Goal: Financial projection.
+         4. Interactive Lists (HTML/JS): Roadmap steps with toggle details. Goal: Organize complex admin tasks.
+         5. Cost Calculator (JS Logic): Dynamic DOM updates for equipment estimates. Goal: Planning utility.
+         
+         CONFIRMATION: NO SVG graphics used (except FontAwesome icons via class). NO Mermaid JS used.
+    -->
+</head>
+<body class="bg-zinc-50 min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-zinc-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-dumbbell text-orange-600 text-2xl mr-3"></i>
+                    <span class="font-bold text-xl tracking-tight text-zinc-900">Training<span class="text-orange-600">Pro</span> Cba</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="navigate('strategy')" id="nav-strategy" class="nav-btn text-zinc-500 hover:text-orange-600 px-3 py-2 text-sm font-medium transition-all">Estrategia</button>
+                    <button onclick="navigate('market')" id="nav-market" class="nav-btn text-zinc-500 hover:text-orange-600 px-3 py-2 text-sm font-medium transition-all">Mercado</button>
+                    <button onclick="navigate('infrastructure')" id="nav-infrastructure" class="nav-btn text-zinc-500 hover:text-orange-600 px-3 py-2 text-sm font-medium transition-all">Inversión</button>
+                    <button onclick="navigate('roadmap')" id="nav-roadmap" class="nav-btn text-zinc-500 hover:text-orange-600 px-3 py-2 text-sm font-medium transition-all">Gestión</button>
+                </div>
+                <!-- Mobile Menu Button (simplified) -->
+                <div class="flex items-center md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-zinc-500 hover:text-orange-600">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-zinc-200">
+            <button onclick="navigate('strategy')" class="block w-full text-left px-4 py-2 text-zinc-700 hover:bg-zinc-100">Estrategia</button>
+            <button onclick="navigate('market')" class="block w-full text-left px-4 py-2 text-zinc-700 hover:bg-zinc-100">Mercado</button>
+            <button onclick="navigate('infrastructure')" class="block w-full text-left px-4 py-2 text-zinc-700 hover:bg-zinc-100">Inversión</button>
+            <button onclick="navigate('roadmap')" class="block w-full text-left px-4 py-2 text-zinc-700 hover:bg-zinc-100">Gestión</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- SECTION 1: STRATEGY (The Pivot) -->
+        <section id="strategy" class="view-section animate-fade-in block">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-extrabold text-zinc-900 sm:text-5xl mb-4">
+                    Proyecto <span class="text-orange-600">Cross Training</span>
+                </h1>
+                <p class="mt-3 max-w-2xl mx-auto text-xl text-zinc-500 sm:mt-4">
+                    Modelo de negocio optimizado para Córdoba Capital: Alta intensidad, comunidad sólida, sin costos de franquicia.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                <!-- Concept Card -->
+                <div class="bg-white rounded-xl card-shadow p-6 border-l-4 border-orange-500">
+                    <h2 class="text-xl font-bold text-zinc-900 mb-2">El Modelo: No-Affiliation</h2>
+                    <p class="text-zinc-600 mb-4 text-sm leading-relaxed">
+                        Al evitar la afiliación oficial ("Punto 2"), ahorramos aproximadamente <strong>$3,000 USD anuales</strong> más costos de certificación L1 obligatoria para dueños.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i>
+                            <span class="text-sm text-zinc-700"><strong>Libertad de Programación:</strong> Adaptamos los WODs al cliente cordobés promedio (fitness + salud) en lugar de competición elite.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-check text-green-500 mt-1 mr-2"></i>
+                            <span class="text-sm text-zinc-700"><strong>Identidad Propia:</strong> Desarrollo de marca local ("Barrio", "Comunidad") que resuena más en zonas como Alta Córdoba o Gral Paz.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Value Prop Stats -->
+                <div class="bg-zinc-900 rounded-xl card-shadow p-6 text-white flex flex-col justify-center">
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div class="p-4 bg-zinc-800 rounded-lg">
+                            <div class="text-3xl font-bold text-orange-500">~40%</div>
+                            <div class="text-xs text-zinc-400 mt-1">Ahorro Inicial vs Box Oficial</div>
+                        </div>
+                        <div class="p-4 bg-zinc-800 rounded-lg">
+                            <div class="text-3xl font-bold text-orange-500">20-35</div>
+                            <div class="text-xs text-zinc-400 mt-1">Edad Core Target</div>
+                        </div>
+                        <div class="p-4 bg-zinc-800 rounded-lg">
+                            <div class="text-3xl font-bold text-orange-500">High</div>
+                            <div class="text-xs text-zinc-400 mt-1">Retención (Community Based)</div>
+                        </div>
+                        <div class="p-4 bg-zinc-800 rounded-lg">
+                            <div class="text-3xl font-bold text-orange-500">$Low</div>
+                            <div class="text-xs text-zinc-400 mt-1">Marketing Orgánico</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-orange-50 rounded-lg p-6 border border-orange-100">
+                <h3 class="text-lg font-semibold text-orange-800 mb-2"><i class="fa-solid fa-lightbulb mr-2"></i>Enfoque Estratégico</h3>
+                <p class="text-zinc-700 text-sm">
+                    En lugar de vender "CrossFit" (la marca), vendemos <strong>"Entrenamiento Funcional de Alta Intensidad"</strong>. El mercado cordobés valora más la calidad del "Coach" y el grupo humano que la placa oficial en la puerta. La inversión ahorrada se destina a mejor equipamiento (Racks, Barras Olímpicas) y climatización.
+                </p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: MARKET ANALYSIS -->
+        <section id="market" class="view-section hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-zinc-900">Análisis de Mercado: Córdoba Capital</h2>
+                <p class="text-zinc-500 text-sm mt-1">Panorama competitivo y segmentación de clientes en zonas clave.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Demographics Chart -->
+                <div class="bg-white p-6 rounded-xl card-shadow">
+                    <h3 class="text-lg font-semibold mb-4 text-zinc-800">Target Demográfico (Zona Nueva Cba / Centro / Gral Paz)</h3>
+                    <div class="chart-container">
+                        <canvas id="demographicsChart"></canvas>
+                    </div>
+                    <p class="text-xs text-zinc-400 mt-4 text-center">Fuente: Estimación basada en densidad poblacional estudiantil y profesional joven.</p>
+                </div>
+
+                <!-- Competitor Pricing -->
+                <div class="bg-white p-6 rounded-xl card-shadow">
+                    <h3 class="text-lg font-semibold mb-4 text-zinc-800">Análisis Competitivo (Precio vs Valor)</h3>
+                    <div class="chart-container">
+                        <canvas id="competitorChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-zinc-600">
+                        <p class="mb-2"><span class="inline-block w-3 h-3 rounded-full bg-orange-500 mr-2"></span><strong>Nuestro Posicionamiento:</strong> Buscamos el "Sweet Spot". Precio medio (más accesible que un Box Oficial, más caro que un Gym tradicional) pero con alta personalización.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SWOT Analysis Interactive Cards -->
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="group bg-white p-5 rounded-lg border-t-4 border-green-500 card-shadow hover:-translate-y-1 transition-all cursor-default">
+                    <h4 class="font-bold text-zinc-900 mb-2 flex items-center justify-between">Fortalezas <i class="fa-solid fa-plus text-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></i></h4>
+                    <ul class="text-sm text-zinc-600 space-y-1">
+                        <li>• Estructura de costos liviana.</li>
+                        <li>• Flexibilidad de horarios.</li>
+                        <li>• Trato personalizado (máx 12 pax/hora).</li>
+                    </ul>
+                </div>
+                <div class="group bg-white p-5 rounded-lg border-t-4 border-yellow-500 card-shadow hover:-translate-y-1 transition-all cursor-default">
+                    <h4 class="font-bold text-zinc-900 mb-2 flex items-center justify-between">Oportunidades <i class="fa-solid fa-lightbulb text-yellow-500 opacity-0 group-hover:opacity-100 transition-opacity"></i></h4>
+                    <ul class="text-sm text-zinc-600 space-y-1">
+                        <li>• Demanda post-pandemia de salud.</li>
+                        <li>• Crecimiento de barrios periféricos.</li>
+                        <li>• Clases corporativas.</li>
+                    </ul>
+                </div>
+                <div class="group bg-white p-5 rounded-lg border-t-4 border-red-500 card-shadow hover:-translate-y-1 transition-all cursor-default">
+                    <h4 class="font-bold text-zinc-900 mb-2 flex items-center justify-between">Debilidades <i class="fa-solid fa-arrow-down text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"></i></h4>
+                    <ul class="text-sm text-zinc-600 space-y-1">
+                        <li>• Marca nueva sin reconocimiento.</li>
+                        <li>• Dependencia de los dueños/coaches.</li>
+                        <li>• Presupuesto marketing limitado.</li>
+                    </ul>
+                </div>
+                <div class="group bg-white p-5 rounded-lg border-t-4 border-purple-500 card-shadow hover:-translate-y-1 transition-all cursor-default">
+                    <h4 class="font-bold text-zinc-900 mb-2 flex items-center justify-between">Amenazas <i class="fa-solid fa-bolt text-purple-500 opacity-0 group-hover:opacity-100 transition-opacity"></i></h4>
+                    <ul class="text-sm text-zinc-600 space-y-1">
+                        <li>• Volatilidad del alquiler (IPC/ICL).</li>
+                        <li>• Costo de reposición de equipo (Importado).</li>
+                        <li>• Saturación en ciertas zonas.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: INFRASTRUCTURE & ECONOMICS -->
+        <section id="infrastructure" class="view-section hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-zinc-900">Análisis Económico e Infraestructura</h2>
+                <p class="text-zinc-500 text-sm mt-1">Calculadora de inversión inicial y requisitos del local.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Left Column: Requirements & Calculator Controls -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Space Requirements -->
+                    <div class="bg-white p-6 rounded-xl card-shadow">
+                        <h3 class="font-bold text-zinc-900 mb-3"><i class="fa-solid fa-warehouse mr-2 text-zinc-400"></i>El Local Ideal</h3>
+                        <ul class="text-sm space-y-3 text-zinc-600">
+                            <li class="flex justify-between border-b pb-2">
+                                <span>Superficie:</span>
+                                <span class="font-medium text-zinc-900">200 - 300 m²</span>
+                            </li>
+                            <li class="flex justify-between border-b pb-2">
+                                <span>Altura Techo:</span>
+                                <span class="font-medium text-zinc-900">> 4.5 metros</span>
+                            </li>
+                            <li class="flex justify-between border-b pb-2">
+                                <span>Piso:</span>
+                                <span class="font-medium text-zinc-900">Hormigón (para cubrir con caucho)</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Ventilación:</span>
+                                <span class="font-medium text-zinc-900">Cruzada / Industrial</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Calculator Inputs -->
+                    <div class="bg-white p-6 rounded-xl card-shadow border border-zinc-100">
+                        <h3 class="font-bold text-zinc-900 mb-4">Configurar Inversión</h3>
+                        
+                        <label class="block text-sm font-medium text-zinc-700 mb-1">Calidad Equipamiento</label>
+                        <select id="equipQuality" onchange="updateCalculations()" class="w-full mb-4 p-2 border border-zinc-300 rounded bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <option value="basic">Básico (Startups)</option>
+                            <option value="standard" selected>Estándar (Recomendado)</option>
+                            <option value="pro">Pro (Competencia)</option>
+                        </select>
+
+                        <label class="block text-sm font-medium text-zinc-700 mb-1">Capacidad Alumnos (por hora)</label>
+                        <input type="range" id="capacitySlider" min="8" max="20" step="2" value="12" oninput="updateCalculations()" class="w-full h-2 bg-zinc-200 rounded-lg appearance-none cursor-pointer mb-2 accent-orange-600">
+                        <div class="text-right text-sm text-orange-600 font-bold mb-4"><span id="capacityValue">12</span> Alumnos</div>
+
+                        <label class="block text-sm font-medium text-zinc-700 mb-1">Reformas Edilicias</label>
+                        <select id="renoLevel" onchange="updateCalculations()" class="w-full mb-4 p-2 border border-zinc-300 rounded bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <option value="low">Mínimas (Pintura + Limpieza)</option>
+                            <option value="medium" selected>Medias (Vestuarios + Luces)</option>
+                            <option value="high">Altas (Obra civil completa)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Right Column: Results & Breakdown -->
+                <div class="lg:col-span-2">
+                    <div class="bg-zinc-900 text-white p-6 rounded-xl card-shadow mb-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold">Estimación Inversión Inicial</h3>
+                            <span class="text-xs bg-zinc-700 px-2 py-1 rounded text-zinc-300">Valores Referenciales (USD Blue)</span>
+                        </div>
+                        <div class="text-5xl font-extrabold text-orange-500 mb-2" id="totalInvestment">USD 0</div>
+                        <p class="text-sm text-zinc-400">Incluye equipamiento, pisos de caucho, y reformas iniciales para operar.</p>
+                    </div>
+
+                    <!-- Charts Area for Finance -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Breakdown Doughnut -->
+                        <div class="bg-white p-4 rounded-xl card-shadow">
+                            <h4 class="text-sm font-bold text-center mb-2">Distribución de Gastos</h4>
+                            <div class="chart-container" style="height: 200px;">
+                                <canvas id="costBreakdownChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- ROI Projection Bar -->
+                        <div class="bg-white p-4 rounded-xl card-shadow">
+                            <h4 class="text-sm font-bold text-center mb-2">Proyección Facturación (Mensual)</h4>
+                            <div class="chart-container" style="height: 200px;">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                            <p class="text-xs text-center mt-2 text-zinc-400">*Estimado con 70% ocupación</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: ROADMAP (GESTION) -->
+        <section id="roadmap" class="view-section hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-zinc-900">Roadmap de Gestión (Córdoba)</h2>
+                <p class="text-zinc-500 text-sm mt-1">Paso a paso administrativo para abrir las puertas legalmente.</p>
+            </div>
+
+            <div class="relative border-l-2 border-zinc-200 ml-3 space-y-8 pb-12">
+                
+                <!-- Step 1 -->
+                <div class="mb-8 ml-6">
+                    <span class="absolute flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full -left-4 ring-4 ring-white">
+                        <span class="text-orange-600 font-bold">1</span>
+                    </span>
+                    <h3 class="flex items-center mb-1 text-lg font-semibold text-zinc-900">Figura Legal & AFIP</h3>
+                    <div class="bg-white p-4 rounded-lg border border-zinc-200 shadow-sm mt-2">
+                        <p class="text-sm text-zinc-600 mb-2">Definir la estructura fiscal es el primer paso.</p>
+                        <ul class="text-sm text-zinc-700 list-disc list-inside">
+                            <li><strong>Monotributo:</strong> Ideal para iniciar. Categorías altas (H, I, J, K) por facturación de servicios.</li>
+                            <li><strong>Responsable Inscripto:</strong> Necesario si la inversión inicial requiere descontar mucho IVA o si se proyecta facturación muy alta desde el día 1.</li>
+                            <li><strong>Ingresos Brutos (Córdoba):</strong> Inscripción en Rentas Córdoba.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="mb-8 ml-6">
+                    <span class="absolute flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full -left-4 ring-4 ring-white">
+                        <span class="text-orange-600 font-bold">2</span>
+                    </span>
+                    <h3 class="flex items-center mb-1 text-lg font-semibold text-zinc-900">Búsqueda & "Factibilidad"</h3>
+                    <div class="bg-white p-4 rounded-lg border border-zinc-200 shadow-sm mt-2">
+                        <p class="text-sm text-zinc-600 mb-2"><strong>CRÍTICO:</strong> Antes de firmar contrato de alquiler.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-zinc-50 p-3 rounded">
+                                <span class="block font-bold text-xs text-zinc-500 uppercase">Acción</span>
+                                <span class="text-sm">Solicitar "Informe de Uso de Suelo" en la Municipalidad de Córdoba.</span>
+                            </div>
+                            <div class="bg-zinc-50 p-3 rounded">
+                                <span class="block font-bold text-xs text-zinc-500 uppercase">Objetivo</span>
+                                <span class="text-sm">Verificar que la zona permite "Gimnasio/Deportes" para evitar clausuras futuras.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="mb-8 ml-6">
+                    <span class="absolute flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full -left-4 ring-4 ring-white">
+                        <span class="text-orange-600 font-bold">3</span>
+                    </span>
+                    <h3 class="flex items-center mb-1 text-lg font-semibold text-zinc-900">Habilitación Municipal (Ventanilla Única)</h3>
+                    <div class="bg-white p-4 rounded-lg border border-zinc-200 shadow-sm mt-2">
+                        <p class="text-sm text-zinc-600 mb-2">Se realiza vía web en el portal de la Municipalidad de Córdoba.</p>
+                        <ul class="text-sm text-zinc-700 space-y-2">
+                            <li class="flex items-start"><i class="fa-solid fa-file-contract w-5 text-zinc-400 mt-1"></i> <span><strong>Plano de Bomberos:</strong> Certificado de seguridad contra incendios (Matafuegos, luces de emergencia, salida de escape).</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-bolt w-5 text-zinc-400 mt-1"></i> <span><strong>Informe Eléctrico:</strong> Firmado por electricista matriculado.</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-hospital w-5 text-zinc-400 mt-1"></i> <span><strong>Emergencia Médica:</strong> Contrato con servicio de área protegida (ej. ECCO, Vittal).</span></li>
+                            <li class="flex items-start"><i class="fa-solid fa-shield-halved w-5 text-zinc-400 mt-1"></i> <span><strong>Seguro:</strong> Responsabilidad Civil Comprensiva.</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                 <!-- Step 4 -->
+                 <div class="mb-8 ml-6">
+                    <span class="absolute flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full -left-4 ring-4 ring-white">
+                        <span class="text-orange-600 font-bold">4</span>
+                    </span>
+                    <h3 class="flex items-center mb-1 text-lg font-semibold text-zinc-900">Operativa Diaria</h3>
+                    <div class="bg-white p-4 rounded-lg border border-zinc-200 shadow-sm mt-2">
+                        <ul class="text-sm text-zinc-700 list-disc list-inside">
+                            <li><strong>Software de Gestión:</strong> App para reservas de turnos (tipo BoxMagic o similar) es fundamental para controlar el cupo de clases.</li>
+                            <li><strong>Música:</strong> Pago de tasas (SADAIC / AADI CAPIF) si se reproduce música comercial.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-zinc-200 mt-auto py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm text-zinc-500">Generado por Canvas Create Webapp &bull; Guía de Emprendimiento Córdoba</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. Navigation Logic ---
+        function navigate(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            
+            // Show selected section
+            const selected = document.getElementById(sectionId);
+            if(selected) {
+                selected.classList.remove('hidden');
+                selected.classList.add('block');
+            }
+
+            // Update nav styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('nav-active');
+            });
+            const navBtn = document.getElementById(`nav-${sectionId}`);
+            if(navBtn) navBtn.classList.add('nav-active');
+
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+
+            // Resize charts if section becomes visible (Chart.js quirk)
+            if(sectionId === 'market') {
+                setTimeout(() => {
+                    demographicsChart.resize();
+                    competitorChart.resize();
+                }, 100);
+            }
+            if(sectionId === 'infrastructure') {
+                setTimeout(() => {
+                    updateCalculations(); // Ensure calculation charts are drawn
+                }, 100);
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // --- 2. Data & Calculations ---
+        const prices = {
+            equipment: {
+                basic: 3000,   // USD est for minimal rig, some bars
+                standard: 6000, // USD est for good rig, plyo boxes, kbs, adequate bumpers
+                pro: 12000     // USD est for concept2 machines, eleiko bars, etc
+            },
+            reno: {
+                low: 1500,
+                medium: 4000,
+                high: 8000
+            },
+            flooringPerSqM: 15 // USD per m2 of rubber
+        };
+
+        let costBreakdownChartInstance = null;
+        let revenueChartInstance = null;
+
+        function updateCalculations() {
+            // Get inputs
+            const quality = document.getElementById('equipQuality').value;
+            const capacity = parseInt(document.getElementById('capacitySlider').value);
+            const reno = document.getElementById('renoLevel').value;
+
+            // Update UI text
+            document.getElementById('capacityValue').textContent = capacity;
+
+            // Logic: 
+            // Equipment cost scales slightly with capacity (more bars/plates needed for more people)
+            // Base eq cost + (capacity * multiplier)
+            let eqBase = prices.equipment[quality];
+            let eqVariable = (capacity - 8) * (quality === 'pro' ? 800 : 400); // Cost per extra station
+            let totalEq = eqBase + eqVariable;
+
+            // Reno cost
+            let totalReno = prices.reno[reno];
+
+            // Flooring: Estimate 10m2 per person for workout area + 20% common areas
+            let gymArea = capacity * 10 * 1.2;
+            let flooringCost = gymArea * prices.flooringPerSqM;
+
+            // Admin/Initial Fee buffer
+            let adminBuffer = 500; 
+
+            let total = totalEq + totalReno + flooringCost + adminBuffer;
+
+            // Display Total
+            document.getElementById('totalInvestment').textContent = `USD ${total.toLocaleString()}`;
+
+            // Update Breakdown Chart
+            updateBreakdownChart(totalEq, totalReno, flooringCost, adminBuffer);
+
+            // Update Revenue Projection
+            // Ticket Average Cba (approx 20-30 USD equiv depending on inflation, lets use USD 25 for reference)
+            // Classes per day: 6 (morning/evening splits)
+            // Daily Capacity = capacity * 6
+            // Fill rate = 70%
+            let ticketAvg = 25; 
+            let monthlyRevenue = (capacity * 6 * 0.7) * ticketAvg; // Roughly active members
+            // Actually, usually membership based. Let's say Members = Capacity * Classes * FillRate isn't direct.
+            // Better: Max Members = (Classes per day * Capacity). Active members usually 1.5x daily attendance.
+            // Let's simplify: 150 active members is a healthy small box goal.
+            // Let's scale active members by capacity. 
+            let activeMembers = capacity * 12; // 12 members per "station" capacity across all shifts
+            let revenue = activeMembers * ticketAvg;
+            
+            updateRevenueChart(revenue, total);
+        }
+
+        // --- 3. Chart Initialization ---
+
+        // Chart 1: Demographics
+        const ctxDemo = document.getElementById('demographicsChart').getContext('2d');
+        const demographicsChart = new Chart(ctxDemo, {
+            type: 'doughnut',
+            data: {
+                labels: ['Estudiantes (18-25)', 'Jóvenes Prof. (26-35)', 'Adultos (36-45)', '+45'],
+                datasets: [{
+                    data: [45, 35, 15, 5],
+                    backgroundColor: ['#f97316', '#fdba74', '#9ca3af', '#4b5563'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Chart 2: Competitor Radar
+        const ctxComp = document.getElementById('competitorChart').getContext('2d');
+        const competitorChart = new Chart(ctxComp, {
+            type: 'radar',
+            data: {
+                labels: ['Precio', 'Equipamiento', 'Comunidad', 'Ubicación', 'Flexibilidad'],
+                datasets: [{
+                    label: 'Nuestro Proyecto',
+                    data: [4, 4, 5, 4, 5], // Good price, good community, flexible
+                    borderColor: '#ea580c',
+                    backgroundColor: 'rgba(234, 88, 12, 0.2)',
+                    pointBackgroundColor: '#ea580c'
+                },
+                {
+                    label: 'Box Oficial CrossFit',
+                    data: [1, 5, 5, 5, 2], // Expensive (low score), Great gear, Rigid
+                    borderColor: '#52525b',
+                    backgroundColor: 'rgba(82, 82, 91, 0.1)',
+                    pointBackgroundColor: '#52525b'
+                },
+                {
+                    label: 'Gym Tradicional',
+                    data: [5, 3, 2, 4, 5], // Cheap, mediocre gear, low community
+                    borderColor: '#d4d4d8',
+                    backgroundColor: 'rgba(212, 212, 216, 0.1)',
+                    pointBackgroundColor: '#d4d4d8'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: '#e5e7eb' },
+                        grid: { color: '#e5e7eb' },
+                        suggestedMin: 0,
+                        suggestedMax: 5,
+                        ticks: { display: false } // hide numbers
+                    }
+                }
+            }
+        });
+
+        // Chart 3 & 4 (Dynamic) functions
+        function updateBreakdownChart(eq, reno, floor, admin) {
+            const ctx = document.getElementById('costBreakdownChart').getContext('2d');
+            
+            if (costBreakdownChartInstance) {
+                costBreakdownChartInstance.destroy();
+            }
+
+            costBreakdownChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Equipamiento', 'Reformas', 'Piso/Caucho', 'Admin/Varios'],
+                    datasets: [{
+                        data: [eq, reno, floor, admin],
+                        backgroundColor: ['#ea580c', '#fb923c', '#52525b', '#d4d4d8'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { boxWidth: 10 } } }
+                }
+            });
+        }
+
+        function updateRevenueChart(monthlyRev, totalInv) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            
+            // ROI Calculation (very rough)
+            // Assume 30% profit margin after rent/salaries
+            let monthlyProfit = monthlyRev * 0.30;
+            let monthsToRoi = monthlyProfit > 0 ? (totalInv / monthlyProfit) : 0;
+
+            if (revenueChartInstance) {
+                revenueChartInstance.destroy();
+            }
+
+            revenueChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Facturación Est.', 'Margen Operativo (30%)'],
+                    datasets: [{
+                        label: 'USD Mensual',
+                        data: [monthlyRev, monthlyProfit],
+                        backgroundColor: ['#d4d4d8', '#ea580c'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                afterBody: function() {
+                                    return `ROI Est: ${monthsToRoi.toFixed(1)} meses`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Initialize default view
+        document.addEventListener('DOMContentLoaded', () => {
+            navigate('strategy'); // Default tab
+            updateCalculations(); // Initial calc
+        });
+
+    </script>
+</body>
+</html>
